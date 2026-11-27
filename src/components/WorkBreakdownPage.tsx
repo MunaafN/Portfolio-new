@@ -29,11 +29,11 @@ export const WorkBreakdownPage: React.FC<WorkBreakdownPageProps> = ({
           </span>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-2.5">
           {items.map((proj) => (
             <div
               key={proj.id}
-              className="relative bg-[#FAF7EE]/85 border border-[#C6BEA9] p-3.5 shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+              className="relative bg-[#FAF7EE]/85 border border-[#C6BEA9] p-2.5 shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
             >
               <div className="flex items-start justify-between gap-2 mb-1.5">
                 <div>

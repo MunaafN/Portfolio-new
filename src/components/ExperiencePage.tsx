@@ -13,20 +13,20 @@ export const ExperiencePage: React.FC<ExperiencePageProps> = ({ side }) => {
   if (side === 'left') {
     return (
       <div className="flex flex-col h-full justify-between text-[#1E1E1E]">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b-2 border-[#1E1E1E]/80 pb-1.5">
-            <h2 className="font-typewriter text-sm sm:text-base uppercase tracking-wider font-bold">
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between border-b-2 border-[#1E1E1E]/80 pb-1">
+            <h2 className="font-typewriter text-xs sm:text-sm uppercase tracking-wider font-bold">
               service history & clearance
             </h2>
             <RubberStamp text="CLEARED" tone="red" rotation={-5} size="sm" />
           </div>
 
           {/* Experience Logs */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {experience.map((exp) => (
               <div
                 key={exp.id}
-                className="bg-[#FAF7EE]/90 border border-[#C6BEA9] p-3.5 shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+                className="bg-[#FAF7EE]/90 border border-[#C6BEA9] p-2.5 shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                   <span className="inline-flex items-center gap-1 font-mono text-[9.5px] font-bold text-[#8B2626] uppercase tracking-wider">
@@ -109,9 +109,9 @@ export const ExperiencePage: React.FC<ExperiencePageProps> = ({ side }) => {
 
   return (
     <div className="flex flex-col h-full justify-between text-[#1E1E1E]">
-      <div className="space-y-4">
-        <div className="flex items-center justify-between border-b-2 border-[#1E1E1E]/80 pb-1.5">
-          <h2 className="font-typewriter text-sm sm:text-base uppercase tracking-wider font-bold">
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between border-b-2 border-[#1E1E1E]/80 pb-1">
+          <h2 className="font-typewriter text-xs sm:text-sm uppercase tracking-wider font-bold">
             technical skills matrix
           </h2>
           <span className="font-mono text-[10px] text-[#8B2626] font-semibold">
@@ -120,11 +120,11 @@ export const ExperiencePage: React.FC<ExperiencePageProps> = ({ side }) => {
         </div>
 
         {/* Categorized Technical Skills */}
-        <div className="grid grid-cols-1 gap-2.5">
+        <div className="grid grid-cols-1 gap-1.5">
           {skills.map((cat) => (
             <div
               key={cat.code}
-              className="bg-[#FAF7EE]/85 border border-[#C6BEA9] p-2.5"
+              className="bg-[#FAF7EE]/85 border border-[#C6BEA9] p-2"
             >
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1E1E1E]">

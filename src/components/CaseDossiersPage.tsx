@@ -32,7 +32,7 @@ export const CaseDossiersPage: React.FC<CaseDossiersPageProps> = ({
         </div>
 
         {/* 2-Column Grid of Miniature Tabbed Manila Folders */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-1.5">
           {projects.map((project, index) => {
             const isFallback = failedThumbs[project.id];
             return (
@@ -54,9 +54,13 @@ export const CaseDossiersPage: React.FC<CaseDossiersPageProps> = ({
                 </div>
 
                 {/* Folder Body */}
-                <div className="relative kraft-surface rounded-b-md rounded-tr-md border border-[#7E613C]/80 p-2.5 shadow-[0_5px_12px_rgba(0,0,0,0.22)] group-hover:shadow-[0_10px_20px_rgba(0,0,0,0.3)] transition-shadow overflow-hidden">
+                <div className="relative kraft-surface rounded-b-md rounded-tr-md border border-[#7E613C]/80 p-2 shadow-[0_5px_12px_rgba(0,0,0,0.22)] group-hover:shadow-[0_10px_20px_rgba(0,0,0,0.3)] transition-shadow overflow-hidden">
                   {/* Slide-up Inner Preview Card */}
-                  <div className="relative bg-[#14171C] rounded-sm overflow-hidden border border-[#2C313A] aspect-[16/9] mb-2 transform transition-transform duration-300 group-hover:-translate-y-1 shadow-inner">
+                  <div
+                    className={`relative bg-[#14171C] rounded-sm overflow-hidden border border-[#2C313A] ${
+                      index === 2 ? 'aspect-[21/9]' : 'aspect-[16/9]'
+                    } mb-1.5 transform transition-transform duration-300 group-hover:-translate-y-1 shadow-inner`}
+                  >
                     {!isFallback ? (
                       <img
                         src={project.thumbnail}

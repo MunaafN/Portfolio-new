@@ -70,7 +70,7 @@ def run_tests():
 
         # Verify horizontal book remains pinned at top of viewport while scrolling
         box_before = spread.bounding_box()
-        time.sleep(0.95)
+        time.sleep(1.35)
         page.mouse.wheel(0, 150)
         page.get_by_text("SPREAD 02 / 04").wait_for(state="visible")
         box_after = spread.bounding_box()

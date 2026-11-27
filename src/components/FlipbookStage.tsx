@@ -24,7 +24,12 @@ interface PageWrapperProps {
 
 const DossierPage = React.forwardRef<HTMLDivElement, PageWrapperProps>(
   ({ side, children }, ref) => (
-    <div ref={ref} className="h-full w-full">
+    <div
+      ref={ref}
+      className={`h-full w-full ${
+        side === 'left' ? 'py-[3px] pl-[3px] pr-0' : 'py-[3px] pr-[3px] pl-0'
+      }`}
+    >
       <div
         className={`dossier-paper relative h-full w-full border border-[#C6BEA9] overflow-hidden ${
           side === 'left'
@@ -37,7 +42,7 @@ const DossierPage = React.forwardRef<HTMLDivElement, PageWrapperProps>(
             side === 'left' ? 'spine-shadow-left' : 'spine-shadow-right'
           } pointer-events-none absolute inset-0 z-20`}
         />
-        <div className="relative z-10 h-full w-full p-5 sm:p-6 overflow-y-auto dossier-scroll">
+        <div className="relative z-10 h-full w-full p-4 sm:p-5 overflow-y-auto dossier-scroll">
           {children}
         </div>
       </div>
@@ -83,9 +88,9 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
   const currentStepRef = useRef<number>(0);
   const openTimerRef = useRef<number | null>(null);
   const [bookSize, setBookSize] = useState<{ width: number; height: number }>(() => {
-    if (typeof window === 'undefined') return { width: 540, height: 708 };
-    const h = Math.min(720, Math.floor(window.innerHeight * 0.78));
-    const w = Math.min(580, Math.floor(window.innerWidth * 0.44), Math.floor((h * 8) / 10.5));
+    if (typeof window === 'undefined') return { width: 420, height: 551 };
+    const h = Math.min(600, Math.floor(window.innerHeight * 0.7));
+    const w = Math.min(430, Math.floor(window.innerWidth * 0.31), Math.floor((h * 8) / 10.5));
     return { width: w, height: Math.floor((w * 10.5) / 8) };
   });
 
@@ -101,10 +106,10 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 900);
-      const h = Math.min(720, Math.floor(window.innerHeight * 0.78));
+      const h = Math.min(600, Math.floor(window.innerHeight * 0.7));
       const w = Math.min(
-        580,
-        Math.floor(window.innerWidth * 0.44),
+        430,
+        Math.floor(window.innerWidth * 0.31),
         Math.floor((h * 8) / 10.5)
       );
       setBookSize({ width: w, height: Math.floor((w * 10.5) / 8) });
@@ -121,9 +126,10 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
       setIsElasticReleasing(true);
       setPendingStep(1);
       if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
+      // Pause 550ms so the elastic band stretch-and-slide animation is clearly visible before cover opens
       openTimerRef.current = window.setTimeout(() => {
         getApi()?.flipNext?.();
-      }, 260);
+      }, 550);
       return;
     }
     setPendingStep((prev) => Math.min(5, (prev ?? currentStep) + 1));
@@ -154,10 +160,16 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
     [isFlipping]
   );
 
-  // Smooth scroll-driven page turning while keeping horizontal book pinned
+  // Smooth scroll-driven page turning only when scrolling outside scrollable page content
   useEffect(() => {
     if (isMobile) return;
     const handleWheel = (e: WheelEvent) => {
+      const target = e.target as HTMLElement | null;
+      const scrollBox = target?.closest('.dossier-scroll') as HTMLElement | null;
+      if (scrollBox && scrollBox.scrollHeight > scrollBox.clientHeight + 2) {
+        return;
+      }
+
       if (Math.abs(e.deltaY) < 12) return;
       const now = performance.now();
       if (now - lastWheelTimeRef.current < 480) return;
@@ -204,24 +216,45 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
     const newStep = pageIndexToStep(e.data);
     currentStepRef.current = newStep;
     setCurrentStep(newStep);
-    playPaperRustle(soundEnabledRef.current);
   }, []);
 
   const handleChangeState = useCallback((e: { data: string }) => {
     const flipping = e.data === 'flipping';
     setIsFlipping(flipping);
-    if (!flipping) {
+    if (flipping) {
+      playPaperRustle(soundEnabledRef.current);
+    } else {
       setPendingStep(null);
       setIsElasticReleasing(false);
       setSettledStep(currentStepRef.current);
     }
   }, []);
 
-  // Prevent HTMLFlipBook drag-flip when interacting with buttons, links, or form inputs
+  // Allow outer 28px corner/edge pinch-to-flip; block drag-flip on inner buttons/links/inputs/scrollbars
   const handleInteractiveMouseDown = (e: React.SyntheticEvent) => {
     const target = e.target as HTMLElement;
+    if ('clientX' in e.nativeEvent) {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const clientX = (e.nativeEvent as MouseEvent).clientX;
+      if (clientX >= rect.right - 28 || clientX <= rect.left + 28) {
+        return;
+      }
+    }
     if (target.closest('button, a, input, textarea, label')) {
       e.stopPropagation();
+      return;
+    }
+    const scrollBox = target.closest('.dossier-scroll') as HTMLElement | null;
+    if (
+      scrollBox &&
+      scrollBox.scrollHeight > scrollBox.clientHeight + 2 &&
+      'clientX' in e.nativeEvent
+    ) {
+      const rect = scrollBox.getBoundingClientRect();
+      const clientX = (e.nativeEvent as MouseEvent).clientX;
+      if (clientX >= rect.right - 14) {
+        e.stopPropagation();
+      }
     }
   };
 
@@ -303,6 +336,18 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
     settledStep < 5 &&
     !(isFlipping && pendingStep === 5);
 
+  // Allow outer 28px corner-peel; block corner-peel when hovering inner interactive buttons/links/inputs
+  const handleInteractiveMouseMove = (e: React.MouseEvent) => {
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    if (e.clientX >= rect.right - 28 || e.clientX <= rect.left + 28) {
+      return;
+    }
+    const target = e.target as HTMLElement;
+    if (target.closest('button, a, input, textarea, label')) {
+      e.stopPropagation();
+    }
+  };
+
   return (
     <div className="relative h-screen w-full desk-backdrop flex items-center justify-center overflow-hidden px-6 select-none">
       {/* Main FlipBook Stage powered by react-pageflip (Hank-D-Tank/react-page-flip) */}
@@ -310,6 +355,7 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
         data-testid="active-spread"
         onMouseDownCapture={handleInteractiveMouseDown}
         onPointerDownCapture={handleInteractiveMouseDown}
+        onMouseMoveCapture={handleInteractiveMouseMove}
         className="relative flex items-center justify-center transition-transform duration-500 ease-out"
         style={{
           width: bookSize.width * 2,
@@ -326,11 +372,22 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
         {showLeftBacking && (
           <div
             aria-hidden="true"
-            className="kraft-surface pointer-events-none absolute -top-3.5 -bottom-3.5 -left-4 right-1/2 z-0 border border-r-0 border-[#6E5332]/75 shadow-[0_28px_65px_rgba(0,0,0,0.85)]"
+            className="pointer-events-none absolute -top-3.5 -bottom-3.5 -left-4 right-1/2 z-0 bg-cover bg-center -scale-x-100"
             style={{
-              borderRadius: '10px 0 0 10px',
+              borderRadius: '0 10px 10px 0',
+              backgroundImage: "url('/assets/cover-kraft.png')",
+              filter: 'drop-shadow(0 24px 48px rgba(0,0,0,0.85))',
+            }}
+          />
+        )}
+        {showLeftBacking && showRightBacking && (
+          /* Continuous center kraft spine bridge recessed inside top/bottom notches */
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1 bottom-1 left-1/2 -translate-x-1/2 w-7 z-[1]"
+            style={{
               background:
-                'linear-gradient(155deg, #A9885D 0%, #9E7D52 55%, #937349 100%)',
+                'linear-gradient(to right, #9E7D52 0%, #86663E 38%, #5E4323 50%, #86663E 62%, #9E7D52 100%)',
             }}
           />
         )}
@@ -339,11 +396,11 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
             {/* Right-half kraft back cover */}
             <div
               aria-hidden="true"
-              className="kraft-surface pointer-events-none absolute -top-3.5 -bottom-3.5 left-1/2 -right-4 z-0 border border-l-0 border-[#6E5332]/75 shadow-[0_28px_65px_rgba(0,0,0,0.85)]"
+              className="pointer-events-none absolute -top-3.5 -bottom-3.5 left-1/2 -right-4 z-0 bg-cover bg-center"
               style={{
                 borderRadius: '0 10px 10px 0',
-                background:
-                  'linear-gradient(155deg, #A9885D 0%, #9E7D52 55%, #937349 100%)',
+                backgroundImage: "url('/assets/cover-kraft.png')",
+                filter: 'drop-shadow(0 24px 48px rgba(0,0,0,0.85))',
               }}
             />
 
@@ -387,7 +444,7 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
           maxShadowOpacity={0.5}
           drawShadow={true}
           showCover={true}
-          flippingTime={currentStep === 0 ? 880 : 680}
+          flippingTime={currentStep === 0 ? 1100 : 680}
           usePortrait={false}
           startZIndex={10}
           autoSize={false}

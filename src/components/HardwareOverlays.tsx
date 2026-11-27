@@ -14,59 +14,14 @@ export const BinderClip: React.FC<BinderClipProps> = ({
       className={`pointer-events-none select-none ${className}`}
       aria-hidden="true"
     >
-      <svg
-        width={orientation === 'left' ? '44' : '38'}
-        height={orientation === 'left' ? '34' : '44'}
-        viewBox="0 0 44 34"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="drop-shadow-[0_6px_8px_rgba(0,0,0,0.65)]"
-      >
-        {/* Wire handles */}
-        <path
-          d="M12 10 C3 10, 2 3, 10 3 L20 3"
-          stroke="#A8AEB5"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-        <path
-          d="M12 24 C3 24, 2 31, 10 31 L20 31"
-          stroke="#7C828A"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-        {/* Main triangular gunmetal clamp body */}
-        <path
-          d="M14 6 L39 4 C41 4 42 5.5 42 7.5 L42 26.5 C42 28.5 41 30 39 30 L14 28 C12 27.8 11 26 11 24 L11 10 C11 8 12 6.2 14 6 Z"
-          fill="url(#clipGrad)"
-          stroke="#111214"
-          strokeWidth="1"
-        />
-        {/* Metallic specular ridge */}
-        <rect
-          x="14"
-          y="8.5"
-          width="25"
-          height="2.5"
-          rx="1"
-          fill="rgba(255,255,255,0.18)"
-        />
-        <rect
-          x="14"
-          y="23"
-          width="25"
-          height="1.8"
-          rx="1"
-          fill="rgba(0,0,0,0.45)"
-        />
-        <defs>
-          <linearGradient id="clipGrad" x1="11" y1="4" x2="42" y2="30" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#3B3E42" />
-            <stop offset="45%" stopColor="#222426" />
-            <stop offset="100%" stopColor="#121315" />
-          </linearGradient>
-        </defs>
-      </svg>
+      <img
+        src="/assets/binder-clip.png"
+        alt=""
+        draggable={false}
+        className={`${
+          orientation === 'left' ? 'w-14 h-auto' : 'w-11 h-auto -rotate-90'
+        } drop-shadow-[2px_4px_4px_rgba(0,0,0,0.75)]`}
+      />
     </div>
   );
 };
@@ -127,8 +82,12 @@ export const RubberStamp: React.FC<RubberStampProps> = ({
 
   return (
     <div
-      style={{ transform: `rotate(${rotation}deg)` }}
-      className={`rubber-stamp inline-block font-bold uppercase select-none pointer-events-none opacity-80 ${colorClasses} ${sizeClasses} ${className}`}
+      style={{
+        transform: `rotate(${rotation}deg)`,
+        maskImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 180 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='stampWear'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.52' numOctaves='3' seed='7'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='2.6' intercept='-0.42'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23stampWear)'/%3E%3C/svg%3E")`,
+        WebkitMaskImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 180 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='stampWear'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.52' numOctaves='3' seed='7'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='2.6' intercept='-0.42'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23stampWear)'/%3E%3C/svg%3E")`,
+      }}
+      className={`rubber-stamp inline-block font-bold uppercase select-none pointer-events-none opacity-85 ${colorClasses} ${sizeClasses} ${className}`}
     >
       {text}
     </div>

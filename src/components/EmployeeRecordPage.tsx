@@ -129,9 +129,11 @@ export const EmployeeRecordPage: React.FC = () => {
                     </div>
                   )}
                 </div>
-                <p className="mt-1 font-hand text-[11px] sm:text-xs text-[#242424] text-center leading-tight opacity-75 group-hover:opacity-100 transition-opacity truncate">
-                  {pol.caption}
-                </p>
+                {pol.caption && (
+                  <p className="mt-1 font-hand text-[11px] sm:text-xs text-[#242424] text-center leading-tight opacity-75 group-hover:opacity-100 transition-opacity truncate">
+                    {pol.caption}
+                  </p>
+                )}
               </motion.div>
             );
           })}
