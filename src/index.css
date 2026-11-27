@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #0d1014;
+    color: #1e1e1e;
+    overflow-x: clip;
+  }
+}
+
+/* Transparent stage backdrop so DeskBackground (z-0) renders behind the portfolio */
+.desk-backdrop {
+  background: transparent;
+}
+
+/* Kraft cardboard surface with SVG fractalNoise overlay & vignette */
+.kraft-surface {
+  background: linear-gradient(145deg, #c1a074 0%, #b9976b 45%, #a58458 82%, #98774c 100%);
+}
+
+.kraft-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='kraftNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23kraftNoise)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.17;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.kraft-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    transparent 55%,
+    rgba(42, 28, 12, 0.24) 100%
+  );
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Interior aged dossier paper */
+.dossier-paper {
+  background-color: #efece1;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 27px,
+      rgba(120, 108, 86, 0.11) 28px
+    ),
+    linear-gradient(160deg, #f3f0e6 0%, #efece1 55%, #e6e0d0 100%);
+}
+
+.dossier-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.35'/%3E%3C/svg%3E");
+  opacity: 0.08;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Inner-spine gutter shadow for left & right pages */
+.spine-shadow-left {
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.07) 5%, transparent 14%);
+}
+
+.spine-shadow-right {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.07) 5%, transparent 14%);
+}
+
+/* Elastic band weave */
+.elastic-weave {
+  background-color: #222426;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 2px,
+    rgba(0, 0, 0, 0.2) 2px,
+    rgba(0, 0, 0, 0.2) 4px
+  );
+  box-shadow:
+    inset 1px 0 2px rgba(255, 255, 255, 0.12),
+    inset -1px 0 3px rgba(0, 0, 0, 0.65),
+    4px 0 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Rubber stamp distressed ink */
+.rubber-stamp {
+  font-family: 'Oswald', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  mix-blend-mode: multiply;
+  mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='st'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='3'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.4 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23st)'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='st'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='3'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.4 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23st)'/%3E%3C/svg%3E");
+}
+
+/* 3D Flipbook helpers */
+.perspective-stage {
+  perspective: 2200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Subtle custom scrollbar inside modals/overflow areas */
+.dossier-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.dossier-scroll::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+}
+.dossier-scroll::-webkit-scrollbar-thumb {
+  background: rgba(126, 97, 60, 0.45);
+  border-radius: 3px;
+}
