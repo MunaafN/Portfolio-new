@@ -6,7 +6,6 @@ __pycache__/
 *.pyc
 .DS_Store
 
-# Keep personal photos & resume PDF private (not pushed to GitHub)
+# Keep personal photos private (not pushed to GitHub)
 public/assets/profile.*
 public/assets/polaroid-*
-public/assets/*.pdf
