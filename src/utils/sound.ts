@@ -44,16 +44,32 @@ export function preloadPageFlipSound(): void {
     });
 }
 
-// Preload immediately and unlock AudioContext on first user gesture
+// Preload immediately and unlock AudioContext on first user gesture (capture phase so stopPropagation never blocks it)
 if (typeof window !== 'undefined') {
   preloadPageFlipSound();
   const unlock = () => {
-    getContext();
+    const ctx = getContext();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
     preloadPageFlipSound();
   };
-  window.addEventListener('pointerdown', unlock, { once: true, passive: true });
-  window.addEventListener('keydown', unlock, { once: true, passive: true });
-  window.addEventListener('wheel', unlock, { once: true, passive: true });
+  window.addEventListener('pointerdown', unlock, { once: true, passive: true, capture: true });
+  window.addEventListener('mousedown', unlock, { once: true, passive: true, capture: true });
+  window.addEventListener('touchstart', unlock, { once: true, passive: true, capture: true });
+  window.addEventListener('keydown', unlock, { once: true, passive: true, capture: true });
+  window.addEventListener('wheel', unlock, { once: true, passive: true, capture: true });
+}
+
+function startBufferPlayback(ctx: AudioContext): void {
+  if (!pageFlipBuffer) return;
+  const source = ctx.createBufferSource();
+  source.buffer = pageFlipBuffer;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.65, ctx.currentTime);
+  source.connect(gain);
+  gain.connect(ctx.destination);
+  source.start(0);
 }
 
 export function playPaperRustle(enabled: boolean): void {
@@ -67,18 +83,35 @@ export function playPaperRustle(enabled: boolean): void {
   if (!ctx) return;
 
   if (pageFlipBuffer) {
-    const source = ctx.createBufferSource();
-    source.buffer = pageFlipBuffer;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.65, ctx.currentTime);
-    source.connect(gain);
-    gain.connect(ctx.destination);
-    source.start(0);
+    if (ctx.state === 'suspended') {
+      ctx
+        .resume()
+        .then(() => startBufferPlayback(ctx))
+        .catch(() => {});
+    } else {
+      startBufferPlayback(ctx);
+    }
     return;
   }
 
-  // Kick off decode if not ready yet
+  // Kick off decode if not ready yet and play once decoded
   preloadPageFlipSound();
+  if (loadingPromise) {
+    loadingPromise
+      .then(() => {
+        if (pageFlipBuffer) {
+          if (ctx.state === 'suspended') {
+            ctx
+              .resume()
+              .then(() => startBufferPlayback(ctx))
+              .catch(() => {});
+          } else {
+            startBufferPlayback(ctx);
+          }
+        }
+      })
+      .catch(() => {});
+  }
 }
 
 export function playStampThud(enabled: boolean): void {

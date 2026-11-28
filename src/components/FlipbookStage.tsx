@@ -109,6 +109,7 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const flipBookRef = useRef<any>(null);
   const lastWheelTimeRef = useRef<number>(0);
+  const flipSoundPlayedRef = useRef<boolean>(false);
   const soundEnabledRef = useRef(soundEnabled);
 
   useEffect(() => {
@@ -221,14 +222,24 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
     const newStep = pageIndexToStep(e.data);
     currentStepRef.current = newStep;
     setCurrentStep(newStep);
+    if (!flipSoundPlayedRef.current) {
+      playPaperRustle(soundEnabledRef.current);
+      flipSoundPlayedRef.current = true;
+    }
   }, []);
 
   const handleChangeState = useCallback((e: { data: string }) => {
     const flipping = e.data === 'flipping';
     setIsFlipping(flipping);
     if (flipping) {
-      playPaperRustle(soundEnabledRef.current);
+      if (!flipSoundPlayedRef.current) {
+        playPaperRustle(soundEnabledRef.current);
+        flipSoundPlayedRef.current = true;
+      }
     } else {
+      if (e.data === 'read') {
+        flipSoundPlayedRef.current = false;
+      }
       setPendingStep(null);
       setIsElasticReleasing(false);
       setSettledStep(currentStepRef.current);
