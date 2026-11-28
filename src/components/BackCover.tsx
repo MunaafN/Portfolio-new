@@ -15,13 +15,13 @@ export const BackCover: React.FC<BackCoverProps> = ({ onRestart }) => {
       {/* Mirrored weathered kraft cardboard base (shadow applied only to bg layer, never wrapping text) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-cover bg-center -scale-x-100 drop-shadow-[-12px_24px_48px_rgba(0,0,0,0.85)]"
+        className="pointer-events-none absolute -top-[4px] -bottom-[4px] -left-[4px] -right-[12px] bg-cover bg-center -scale-x-100 drop-shadow-[-12px_24px_48px_rgba(0,0,0,0.85)]"
         style={{ backgroundImage: "url('/assets/cover-kraft.png')" }}
       />
 
       {/* Left-side woven elastic strap (wraps tightly around top & bottom edges) */}
       <div
-        className="elastic-weave absolute -top-[1px] -bottom-[1px] left-8 sm:left-11 w-[14px] z-20 rounded-[3px] overflow-hidden"
+        className="elastic-weave absolute -top-[5px] -bottom-[5px] left-8 sm:left-11 w-[14px] z-20 rounded-[1px] overflow-hidden"
         style={{
           boxShadow:
             'inset 1px 0 2px rgba(255,255,255,0.12), inset -1px 0 3px rgba(0,0,0,0.65), -3px 0 6px rgba(0,0,0,0.45), 3px 0 8px rgba(0,0,0,0.5)',
@@ -40,14 +40,14 @@ export const BackCover: React.FC<BackCoverProps> = ({ onRestart }) => {
       {/* Right spine hardware (photorealistic binder clips straddling right spine) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-12 w-6 h-8 rounded-l bg-black/45 blur-[2px] z-10"
+        className="pointer-events-none absolute -right-[10px] top-12 w-6 h-8 rounded-l bg-black/45 blur-[2px] z-10"
       />
-      <BinderClip className="absolute -right-[30px] top-12 z-20 rotate-180" />
+      <BinderClip className="absolute -right-[38px] top-12 z-20 rotate-180" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 bottom-12 w-6 h-8 rounded-l bg-black/45 blur-[2px] z-10"
+        className="pointer-events-none absolute -right-[10px] bottom-12 w-6 h-8 rounded-l bg-black/45 blur-[2px] z-10"
       />
-      <BinderClip className="absolute -right-[30px] bottom-12 z-20 rotate-180" />
+      <BinderClip className="absolute -right-[38px] bottom-12 z-20 rotate-180" />
 
       {/* Top Archive Header */}
       <div className="relative z-10 pl-8 flex items-start justify-between">

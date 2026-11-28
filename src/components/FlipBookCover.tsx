@@ -13,7 +13,7 @@ export const FlipBookCover = React.forwardRef<HTMLDivElement, FlipBookCoverProps
     return (
       <div ref={ref} data-density="hard" className="h-full w-full">
         <div
-          className="relative h-full w-full flex flex-col justify-center overflow-visible bg-cover bg-center"
+          className="relative h-[calc(100%+8px)] w-[calc(100%+16px)] -left-[12px] -top-[4px] flex flex-col justify-center overflow-visible bg-cover bg-center"
           style={{
             backgroundImage: "url('/assets/cover-kraft.png')",
             filter: 'drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85))',
@@ -120,7 +120,7 @@ export const FlipBookCover = React.forwardRef<HTMLDivElement, FlipBookCoverProps
 
           {/* Woven Black Elastic Band (z-30, wraps tightly around top & bottom edges) */}
           <div
-            className={`elastic-weave absolute -top-[1px] -bottom-[1px] right-8 sm:right-11 w-[14px] z-30 rounded-[3px] overflow-hidden transition-all duration-[700ms] ease-out ${
+            className={`elastic-weave absolute -top-[2px] -bottom-[2px] right-8 sm:right-11 w-[14px] z-30 rounded-[1px] overflow-hidden transition-all duration-[700ms] ease-out ${
               isElasticReleased
                 ? 'scale-y-[1.09] translate-x-20 opacity-0 pointer-events-none'
                 : 'scale-y-100 translate-x-0 opacity-100'
