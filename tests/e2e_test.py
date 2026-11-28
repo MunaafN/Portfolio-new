@@ -111,7 +111,21 @@ def run_tests():
         spread.get_by_text("communications directory").wait_for(state="visible")
         spread.get_by_role("button", name="COPY").click()
         spread.get_by_text("COPIED").wait_for(state="visible")
-        print("[PASS] Spread 03, Spread 04, and email copy button verified.")
+
+        page.route(
+            "**/formsubmit.co/**",
+            lambda route: route.fulfill(
+                status=200,
+                content_type="application/json",
+                body='{"success":"true"}',
+            ),
+        )
+        spread.get_by_placeholder("e.g. Recruiter / Engineering Lead").fill("Test Recruiter")
+        spread.get_by_placeholder("you@company.com").fill("recruiter@example.com")
+        spread.get_by_placeholder("Write your brief or inquiry...").fill("Testing dispatch form.")
+        spread.get_by_role("button", name="SEND DISPATCH").click()
+        spread.get_by_text("DISPATCHED", exact=True).wait_for(state="visible")
+        print("[PASS] Spread 03, Spread 04, email copy, and dispatch form verified.")
 
         # 6. Multi-Sheet Index Tab Jumping (01 PROFILE -> 04 CONTACT)
         print("[TEST 6] Testing Index Tab multi-sheet jump...")

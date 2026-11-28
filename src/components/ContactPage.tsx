@@ -16,7 +16,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ side, soundEnabled }) 
   const [senderName, setSenderName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [isSending, setIsSending] = useState(false);
   const [dispatched, setDispatched] = useState(false);
+  const [dispatchNote, setDispatchNote] = useState<string | null>(null);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(profile.email).catch(() => {});
@@ -24,17 +26,63 @@ export const ContactPage: React.FC<ContactPageProps> = ({ side, soundEnabled }) 
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleDispatch = (e: React.FormEvent) => {
-    e.preventDefault();
-    playStampThud(soundEnabled);
-    setDispatched(true);
+  const openMailtoFallback = (name: string, email: string, msg: string) => {
     const subject = encodeURIComponent(
-      `[Case File ${caseFile.refId}] Dispatch from ${senderName || 'Visitor'}`
+      `[Case File ${caseFile.refId}] Dispatch from ${name || 'Visitor'}`
     );
-    const body = encodeURIComponent(
-      `From: ${senderName}\nEmail: ${senderEmail}\n\n${message}`
-    );
+    const body = encodeURIComponent(`From: ${name}\nEmail: ${email}\n\n${msg}`);
     window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+  };
+
+  const handleDispatch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSending) return;
+
+    const trimmedName = senderName.trim();
+    const trimmedEmail = senderEmail.trim();
+    const trimmedMessage = message.trim();
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) return;
+
+    setIsSending(true);
+    setDispatched(false);
+    setDispatchNote(null);
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          _replyto: trimmedEmail,
+          _subject: `[Case File ${caseFile.refId}] Dispatch from ${trimmedName}`,
+          message: trimmedMessage,
+          _template: 'table',
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === 'false' || data.success === false) {
+        throw new Error('Dispatch service returned an error');
+      }
+
+      playStampThud(soundEnabled);
+      setDispatched(true);
+      setDispatchNote(`Transmitted to ${profile.email}`);
+      setSenderName('');
+      setSenderEmail('');
+      setMessage('');
+    } catch {
+      playStampThud(soundEnabled);
+      setDispatched(true);
+      setDispatchNote('Opened mail app as fallback');
+      openMailtoFallback(trimmedName, trimmedEmail, trimmedMessage);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   if (side === 'left') {
@@ -148,7 +196,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({ side, soundEnabled }) 
           <Mail className="w-4 h-4 text-[#8B2626]" />
         </div>
 
-        <form onSubmit={handleDispatch} className="space-y-3 font-mono text-xs">
+        <form
+          onSubmit={handleDispatch}
+          onClick={(e) => e.stopPropagation()}
+          className="space-y-3 font-mono text-xs"
+        >
           <div>
             <label className="block text-[9.5px] uppercase tracking-wider text-[#5B5446] mb-1">
               From (Name / Organization)
@@ -191,23 +243,31 @@ export const ContactPage: React.FC<ContactPageProps> = ({ side, soundEnabled }) 
             />
           </div>
 
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex items-center justify-between gap-2 pt-1">
             <motion.button
               type="submit"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.94, rotate: -2 }}
-              className="px-4 py-2 border-2 border-[#8B2626] text-[#8B2626] font-stamp text-sm font-bold tracking-[0.14em] uppercase hover:bg-[#8B2626] hover:text-[#FAF7EE] transition-colors shadow-[2px_3px_0px_rgba(139,38,38,0.28)]"
+              disabled={isSending}
+              whileHover={isSending ? undefined : { scale: 1.03 }}
+              whileTap={isSending ? undefined : { scale: 0.94, rotate: -2 }}
+              className="px-4 py-2 border-2 border-[#8B2626] text-[#8B2626] font-stamp text-sm font-bold tracking-[0.14em] uppercase hover:bg-[#8B2626] hover:text-[#FAF7EE] transition-colors shadow-[2px_3px_0px_rgba(139,38,38,0.28)] disabled:opacity-60 disabled:cursor-wait"
             >
-              SEND DISPATCH
+              {isSending ? 'SENDING...' : 'SEND DISPATCH'}
             </motion.button>
 
             {dispatched && (
-              <motion.div
-                initial={{ scale: 1.6, opacity: 0, rotate: -18 }}
-                animate={{ scale: 1, opacity: 0.9, rotate: -8 }}
-              >
-                <RubberStamp text="DISPATCHED" tone="red" rotation={-8} size="sm" />
-              </motion.div>
+              <div className="flex flex-col items-end gap-0.5">
+                <motion.div
+                  initial={{ scale: 1.6, opacity: 0, rotate: -18 }}
+                  animate={{ scale: 1, opacity: 0.9, rotate: -8 }}
+                >
+                  <RubberStamp text="DISPATCHED" tone="red" rotation={-8} size="sm" />
+                </motion.div>
+                {dispatchNote && (
+                  <span className="font-mono text-[8.5px] text-[#5B5446]">
+                    {dispatchNote}
+                  </span>
+                )}
+              </div>
             )}
           </div>
         </form>
