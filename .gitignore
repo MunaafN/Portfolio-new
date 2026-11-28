@@ -5,7 +5,3 @@ dist/
 __pycache__/
 *.pyc
 .DS_Store
-
-# Keep personal photos private (not pushed to GitHub)
-public/assets/profile.*
-public/assets/polaroid-*

@@ -139,7 +139,7 @@ export const portfolioData: PortfolioData = {
     github: 'https://github.com/MunaafN',
     linkedin: 'https://linkedin.com/in/munaaf-nadeem-qazi',
     email: 'munaafnadeem@gmail.com',
-    resumePdf: '/assets/Munaaf_Nadeem_Qazi_Resume.pdf',
+    resumePdf: '/assets/Resume-3.pdf',
     extraLinks: [],
   },
   projects: [
