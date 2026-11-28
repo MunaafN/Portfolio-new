@@ -73,13 +73,25 @@ function pageIndexToStep(pageIdx: number): number {
 
 const STEP_TO_PAGE = [0, 1, 3, 5, 7, 9];
 
+const detectMobileViewport = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  // When a desktop user zooms in (Ctrl + / pinch-zoom), innerWidth shrinks
+  // while outerWidth stays >= 900. Keep desktop layout active on browser zoom.
+  if (
+    window.outerWidth >= 900 &&
+    window.innerWidth < 900 &&
+    window.outerWidth / Math.max(1, window.innerWidth) > 1.15
+  ) {
+    return false;
+  }
+  return window.innerWidth < 900;
+};
+
 export const FlipbookStage: React.FC<FlipbookStageProps> = ({
   soundEnabled,
   onSelectProject,
 }) => {
-  const [isMobile, setIsMobile] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 900 : false
-  );
+  const [isMobile, setIsMobile] = useState<boolean>(() => detectMobileViewport());
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [settledStep, setSettledStep] = useState<number>(0);
   const [isFlipping, setIsFlipping] = useState<boolean>(false);
@@ -87,7 +99,7 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
   const [pendingStep, setPendingStep] = useState<number | null>(null);
   const currentStepRef = useRef<number>(0);
   const openTimerRef = useRef<number | null>(null);
-  const [bookSize, setBookSize] = useState<{ width: number; height: number }>(() => {
+  const [bookSize] = useState<{ width: number; height: number }>(() => {
     if (typeof window === 'undefined') return { width: 420, height: 551 };
     const h = Math.min(600, Math.floor(window.innerHeight * 0.7));
     const w = Math.min(430, Math.floor(window.innerWidth * 0.31), Math.floor((h * 8) / 10.5));
@@ -105,14 +117,7 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth < 900);
-      const h = Math.min(600, Math.floor(window.innerHeight * 0.7));
-      const w = Math.min(
-        430,
-        Math.floor(window.innerWidth * 0.31),
-        Math.floor((h * 8) / 10.5)
-      );
-      setBookSize({ width: w, height: Math.floor((w * 10.5) / 8) });
+      setIsMobile(detectMobileViewport());
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
@@ -258,63 +263,41 @@ export const FlipbookStage: React.FC<FlipbookStageProps> = ({
     }
   };
 
-  // Mobile & Tablet (< 900px) Fallback
+  // Mobile & Tablet (< 900px) Fallback: Optimized vertical dossier stack
   if (isMobile) {
     return (
-      <div className="min-h-screen desk-backdrop px-4 py-8 space-y-6">
-        <div className="mx-auto max-w-md aspect-[3/4.1] relative perspective-stage">
-          <div className="relative w-full h-full kraft-surface rounded-xl border border-[#6E5332]/70 p-6 shadow-[0_20px_45px_rgba(0,0,0,0.75)] flex flex-col justify-between">
-            <div className="flex justify-between items-start">
-              <span className="font-mono text-[10px] tracking-widest uppercase text-[#3B2B17]">
-                CASE FILE 2026
-              </span>
-              <span className="rubber-stamp text-xs border-2 border-[#1E1E1E] px-2 py-0.5 -rotate-12">
-                CONFIDENTIAL
-              </span>
-            </div>
-            <div className="bg-[#F4F0E5] p-3 border-2 border-[#2A2A2A] shadow-md">
-              <div className="border border-[#2A2A2A]/70 p-3 space-y-2">
-                <div className="font-mono text-[10px] font-bold border-b border-[#2A2A2A] pb-1">
-                  PORTFOLIO / CASE FILE No. 2026
-                </div>
-                <div className="font-hand text-2xl font-bold text-[#141414]">
-                  Munaaf Nadeem Qazi
-                </div>
-                <div className="font-typewriter text-xs text-[#222]">
-                  CSE Undergraduate • Full-Stack & AI Developer
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center justify-center gap-2 text-[#E5C185] font-mono text-[10px] tracking-widest uppercase">
-              <span>SCROLL TO INSPECT PAGES</span>
-              <ChevronDown className="w-4 h-4 animate-bounce" />
-            </div>
-          </div>
+      <div className="min-h-screen desk-backdrop px-3.5 py-6 space-y-5 touch-manipulation">
+        <div className="mx-auto w-[min(86vw,340px)] aspect-[8/10.5] relative">
+          <FlipBookCover isElasticReleased={false} />
+        </div>
+        <div className="flex items-center justify-center gap-2 text-[#E5C185] font-mono text-[10px] tracking-widest uppercase">
+          <span>SCROLL TO INSPECT PAGES</span>
+          <ChevronDown className="w-4 h-4 animate-bounce" />
         </div>
 
-        <div className="mx-auto max-w-md space-y-6">
-          <div className="dossier-paper rounded-md border border-[#C6BEA9] p-5 shadow-2xl">
+        <div className="mx-auto max-w-md space-y-5">
+          <div className="mobile-dossier-card dossier-paper rounded-md border border-[#C6BEA9] p-4 shadow-2xl">
             <EmployeeRecordPage />
           </div>
-          <div className="dossier-paper rounded-md border border-[#C6BEA9] p-5 shadow-2xl">
+          <div className="mobile-dossier-card dossier-paper rounded-md border border-[#C6BEA9] p-4 shadow-2xl">
             <CaseDossiersPage onSelectProject={onSelectProject} />
           </div>
-          <div className="dossier-paper rounded-md border border-[#C6BEA9] p-5 shadow-2xl">
+          <div className="mobile-dossier-card dossier-paper rounded-md border border-[#C6BEA9] p-4 shadow-2xl">
             <WorkBreakdownPage side="left" onSelectProject={onSelectProject} />
           </div>
-          <div className="dossier-paper rounded-md border border-[#C6BEA9] p-5 shadow-2xl">
+          <div className="mobile-dossier-card dossier-paper rounded-md border border-[#C6BEA9] p-4 shadow-2xl">
             <WorkBreakdownPage side="right" onSelectProject={onSelectProject} />
           </div>
-          <div className="dossier-paper rounded-md border border-[#C6BEA9] p-5 shadow-2xl">
+          <div className="mobile-dossier-card dossier-paper rounded-md border border-[#C6BEA9] p-4 shadow-2xl">
             <ExperiencePage side="left" />
           </div>
-          <div className="dossier-paper rounded-md border border-[#C6BEA9] p-5 shadow-2xl">
+          <div className="mobile-dossier-card dossier-paper rounded-md border border-[#C6BEA9] p-4 shadow-2xl">
             <ExperiencePage side="right" />
           </div>
-          <div className="dossier-paper rounded-md border border-[#C6BEA9] p-5 shadow-2xl">
+          <div className="mobile-dossier-card dossier-paper rounded-md border border-[#C6BEA9] p-4 shadow-2xl">
             <ContactPage side="left" soundEnabled={soundEnabled} />
           </div>
-          <div className="dossier-paper rounded-md border border-[#C6BEA9] p-5 shadow-2xl">
+          <div className="mobile-dossier-card dossier-paper rounded-md border border-[#C6BEA9] p-4 shadow-2xl">
             <ContactPage side="right" soundEnabled={soundEnabled} />
           </div>
         </div>

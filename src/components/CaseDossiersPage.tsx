@@ -65,6 +65,7 @@ export const CaseDossiersPage: React.FC<CaseDossiersPageProps> = ({
                       <img
                         src={project.thumbnail}
                         alt={project.title}
+                        decoding="async"
                         onError={() =>
                           setFailedThumbs((prev) => ({ ...prev, [project.id]: true }))
                         }

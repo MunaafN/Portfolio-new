@@ -131,6 +131,12 @@
   border-radius: 3px;
 }
 
+/* Mobile card offscreen paint skipping for 60fps mobile scroll */
+.mobile-dossier-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 520px;
+}
+
 /* Interactive Architect's Desk Atmosphere */
 @keyframes steamRise {
   0% {

@@ -49,7 +49,10 @@ export const DeskBackground: React.FC = () => {
       />
 
       {/* Rising Coffee Mug Steam Wisps (Top-Left Corner, Desktop) */}
-      <div className="hidden min-[900px]:block absolute top-[4%] left-[4%] w-28 h-28">
+      <div
+        className="hidden min-[900px]:block absolute top-[4%] left-[4%] w-28 h-28"
+        style={{ contain: 'layout style paint' }}
+      >
         {[
           { left: '22%', delay: '0s', duration: '4.6s', width: 22, height: 42 },
           { left: '38%', delay: '1.2s', duration: '5.2s', width: 28, height: 48 },
@@ -58,7 +61,7 @@ export const DeskBackground: React.FC = () => {
         ].map((wisp, idx) => (
           <div
             key={idx}
-            className="absolute bottom-6 rounded-full"
+            className="absolute bottom-6 rounded-full will-change-transform"
             style={{
               left: wisp.left,
               width: `${wisp.width}px`,

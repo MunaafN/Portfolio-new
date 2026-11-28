@@ -31,6 +31,7 @@ export const EmployeeRecordPage: React.FC = () => {
                 <img
                   src={profile.portraitSrc}
                   alt={profile.name}
+                  decoding="async"
                   onError={() => setPortraitFailed(true)}
                   className="w-full h-full object-cover grayscale contrast-125 brightness-95"
                 />
@@ -113,6 +114,7 @@ export const EmployeeRecordPage: React.FC = () => {
                     <img
                       src={pol.src}
                       alt={pol.caption}
+                      decoding="async"
                       onError={() =>
                         setFailedPolaroids((prev) => ({ ...prev, [pol.id]: true }))
                       }
